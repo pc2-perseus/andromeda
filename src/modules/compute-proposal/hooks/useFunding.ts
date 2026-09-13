@@ -9,7 +9,9 @@ export default (): [
 ] => {
     const { value, set } = useProjectStore(
         useShallow((s) => ({
-            value: s.project.custom_fields.funding as {
+            value: Object.fromEntries(
+                s.project.funding.map((item) => [item.agency, item.identifier])
+            ) as {
                 [key: string]: string | null;
             },
             set: s.setFundingItem,

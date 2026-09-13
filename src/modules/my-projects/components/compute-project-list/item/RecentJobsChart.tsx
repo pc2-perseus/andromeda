@@ -2,12 +2,12 @@ import React from "react";
 import { useTheme } from "@mui/material";
 import { SparkLineChart } from "@mui/x-charts/SparkLineChart";
 
-import type { ComputeProjectOverviewItem } from "../../types/project.ts";
+import type { ComputeProjectOverviewItem } from "../../../types/project.ts";
 
 export default function RecentJobsChart({
     jobs,
 }: {
-    jobs: ComputeProjectOverviewItem["recent_jobs"];
+    jobs: NonNullable<ComputeProjectOverviewItem["recent_jobs"]>;
 }): React.ReactElement {
     const theme = useTheme();
     const jobCounts = jobs.map((job) => job.count);

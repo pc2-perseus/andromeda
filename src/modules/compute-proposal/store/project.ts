@@ -20,6 +20,143 @@ import { produce } from "immer";
 import type { Role } from "../../../types/perseus/Role.ts";
 import { projectSchema } from "../schema/project.ts";
 import { ValidationError } from "yup";
+import type { Funding } from "../../../types/perseus/Funding.ts";
+import {
+    PublicInformationParams,
+    type PublicInformation,
+} from "../../../types/perseus/PublicInformation.ts";
+
+function trimOrNull(value: string | null | undefined): string | null {
+    const trimmed = value?.trim();
+    return trimmed ? trimmed : null;
+}
+
+function fundingItemToAgency(
+    item: string,
+    organization: string | null | undefined
+): string {
+    const org = trimOrNull(organization);
+    return org ? `${item}, ${org}` : item;
+}
+
+function parseFundingAgency(
+    item: string,
+    agency: string | null | undefined
+): { matches: boolean; organization: string | null } {
+    if (!agency) {
+        return { matches: false, organization: null };
+    }
+
+    if (agency === item) {
+        return { matches: true, organization: null };
+    }
+
+    const prefix = `${item}, `;
+    if (agency.startsWith(prefix)) {
+        return {
+            matches: true,
+            organization: agency.slice(prefix.length).trim() || null,
+        };
+    }
+
+    return { matches: false, organization: null };
+}
+
+function getLegacyFunding(customFields: Project["custom_fields"]): Funding[] {
+    const funding = customFields.funding;
+
+    if (!funding) {
+        return [];
+    }
+
+    return Object.entries(funding).flatMap(([key, identifier]) => {
+        if (key === "other" || key.includes("$") || !trimOrNull(identifier)) {
+            return [];
+        }
+
+        return [
+            {
+                _id: null,
+                files: {},
+                file_tags: {},
+                agency: fundingItemToAgency(key, funding[`${key}$org`]),
+                identifier: trimOrNull(identifier),
+            },
+        ];
+    });
+}
+
+function parseLegacyPublicLinks(
+    customFields: Project["custom_fields"]
+): string[] {
+    const raw = customFields.additional_description?.public_links as
+        string | null | undefined;
+
+    if (!raw) {
+        return [];
+    }
+
+    return raw
+        .split("\n")
+        .map((line) => line.trim())
+        .filter((line) => line.length > 0);
+}
+
+function getPublicInformation(project: Project): PublicInformation {
+    const current = project.public_information ?? PublicInformationParams;
+    const approval =
+        typeof current.approval === "boolean"
+            ? current.approval
+            : Boolean(project.custom_fields.public_approval ?? true);
+
+    return {
+        ...PublicInformationParams,
+        ...current,
+        approval,
+        rejection_reason:
+            current.rejection_reason ??
+            trimOrNull(
+                project.custom_fields.additional_description
+                    ?.public_rejection_reason as string | null | undefined
+            ),
+        title:
+            current.title ??
+            trimOrNull(
+                project.custom_fields.additional_description?.public_title as
+                    string | null | undefined
+            ),
+        description:
+            current.description ??
+            trimOrNull(
+                project.custom_fields.additional_description
+                    ?.public_description as string | null | undefined
+            ),
+        links:
+            (current.links ?? []).length > 0
+                ? current.links
+                : parseLegacyPublicLinks(project.custom_fields),
+    };
+}
+
+function normalizeProject(project: Project): Project {
+    const funding = project.funding ?? [];
+
+    return {
+        ...project,
+        funding:
+            funding.length > 0
+                ? funding.map((item) => ({
+                      ...item,
+                      identifier: trimOrNull(item.identifier),
+                  }))
+                : getLegacyFunding(project.custom_fields),
+        public_information: getPublicInformation(project),
+        custom_fields: {
+            ...project.custom_fields,
+            checkboxes: project.custom_fields.checkboxes ?? {},
+        },
+    };
+}
 
 interface ProjectStore {
     project: Project;
@@ -109,7 +246,6 @@ export const initialProject = {
         purpose: "",
         software: "",
         storage_requirements: null,
-        public_approval: true,
         other: "",
         pc_email: null,
         pi_email: null,
@@ -143,15 +279,17 @@ export const useProjectStore = create<ProjectStore>()(
             },
 
             setProject: (project) => {
+                const normalizedProject = normalizeProject(project);
                 set({
-                    project: cloneProject(project),
-                    savedProject: cloneProject(project),
+                    project: cloneProject(normalizedProject),
+                    savedProject: cloneProject(normalizedProject),
                 });
             },
 
             markSaved: (project) => {
+                const normalizedProject = normalizeProject(project);
                 set({
-                    savedProject: cloneProject(project),
+                    savedProject: cloneProject(normalizedProject),
                 });
             },
 
@@ -316,59 +454,103 @@ export const useProjectStore = create<ProjectStore>()(
             },
 
             setIsPublicApproval: (value) => {
-                get().setCustomField("public_approval", value);
+                set((state) => {
+                    state.project.public_information.approval = value;
+
+                    if (value) {
+                        state.project.public_information.rejection_reason =
+                            null;
+                    } else {
+                        state.project.public_information.title = null;
+                        state.project.public_information.description = null;
+                        state.project.public_information.links = [];
+                    }
+                });
             },
             setPublicRejectionReason: (value) => {
-                get().setCustomField(
-                    "additional_description.public_rejection_reason",
-                    value
-                );
+                set((state) => {
+                    state.project.public_information.rejection_reason = value;
+                });
             },
             setPublicTitle: (value) => {
-                get().setCustomField(
-                    "additional_description.public_title",
-                    value
-                );
+                set((state) => {
+                    state.project.public_information.title = value;
+                });
             },
             setPublicDescription: (value) => {
-                get().setCustomField(
-                    "additional_description.public_description",
-                    value
-                );
+                set((state) => {
+                    state.project.public_information.description = value;
+                });
             },
             setPublicLinks: (value) => {
-                get().setCustomField(
-                    "additional_description.public_links",
-                    value
-                );
+                set((state) => {
+                    state.project.public_information.links = (value ?? "")
+                        .split("\n")
+                        .map((line) => line.trim())
+                        .filter((line) => line.length > 0);
+                });
             },
             setSoftware: (value) => {
                 get().setCustomField("software", value);
             },
             setFundingItem: (item, value) => {
-                const { removeCustomField: remove, setCustomField: set } =
-                    get();
-
-                if (value === null) {
-                    remove(`funding.${item}`);
-                } else if (value.includes("$")) {
-                    const identifier: string = value.split("$")[0].trim();
-                    const org: string = value.split("$")[1].trim();
-
-                    if (identifier.length === 0) {
-                        remove(`funding.${item}`);
-                    } else {
-                        set(`funding.${item}`, identifier);
-                    }
-
-                    if (org.length === 0) {
-                        remove(`funding.${item}$org`);
-                    } else {
-                        set(`funding.${item}$org`, org);
-                    }
-                } else {
-                    get().setCustomField(`funding.${item}`, value);
+                if (item === "other") {
+                    get().setCustomField("funding.other", value);
+                    return;
                 }
+
+                const baseItem = item.endsWith("$org")
+                    ? item.slice(0, -4)
+                    : item;
+
+                set((state) => {
+                    const funding = state.project.funding;
+                    const currentIndex = funding.findIndex(
+                        (entry) =>
+                            parseFundingAgency(baseItem, entry.agency).matches
+                    );
+                    const current =
+                        currentIndex >= 0 ? funding[currentIndex] : null;
+                    const currentAgency = current
+                        ? parseFundingAgency(baseItem, current.agency)
+                        : { matches: false, organization: null };
+
+                    if (value === null) {
+                        if (currentIndex >= 0) {
+                            funding.splice(currentIndex, 1);
+                        }
+                        return;
+                    }
+
+                    let nextIdentifier: string | null;
+                    let nextOrganization: string | null;
+
+                    if (item.endsWith("$org")) {
+                        nextIdentifier = current?.identifier ?? null;
+                        nextOrganization = trimOrNull(value);
+                    } else if (value.includes("$")) {
+                        const [identifier, organization] = value.split("$", 2);
+                        nextIdentifier = trimOrNull(identifier);
+                        nextOrganization = trimOrNull(organization);
+                    } else {
+                        nextIdentifier = trimOrNull(value);
+                        nextOrganization = currentAgency.organization;
+                    }
+
+                    const nextFunding: Funding = {
+                        _id: current?._id ?? null,
+                        files: current?.files ?? {},
+                        file_tags: current?.file_tags ?? {},
+                        agency: fundingItemToAgency(baseItem, nextOrganization),
+                        identifier: nextIdentifier,
+                    };
+
+                    if (currentIndex >= 0) {
+                        funding[currentIndex] = nextFunding;
+                    } else {
+                        funding.push(nextFunding);
+                    }
+                });
             },
 
             setMainScientificField: (value) => {

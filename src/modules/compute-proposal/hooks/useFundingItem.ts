@@ -7,7 +7,33 @@ export default (
 ): [string | null, (value: string | null) => void] => {
     const { value, setFundingItem } = useProjectStore(
         useShallow((s) => ({
-            value: s.project.custom_fields.funding?.[name],
+            value:
+                name === "other"
+                    ? (s.project.custom_fields.funding?.other ?? null)
+                    : (() => {
+                          const baseName = name.endsWith("$org")
+                              ? name.slice(0, -4)
+                              : name;
+                          const funding = s.project.funding.find((item) => {
+                              if (item.agency === baseName) {
+                                  return true;
+                              }
+
+                              return item.agency.startsWith(`${baseName}, `);
+                          });
+
+                          if (!funding) {
+                              return null;
+                          }
+
+                          if (name.endsWith("$org")) {
+                              return funding.agency
+                                  .slice(baseName.length + 2)
+                                  .trim();
+                          }
+
+                          return funding.identifier;
+                      })(),
             setFundingItem: s.setFundingItem,
         }))
     );

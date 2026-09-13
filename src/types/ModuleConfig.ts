@@ -51,4 +51,5 @@ export type ModuleConfig = {
     }[];
     info_texts: { [key: string]: string | null };
     cluster_resources_danger_threshold?: number;
+    "overview-data"?: string;
 };

@@ -1,4 +1,5 @@
 import type { Project } from "../../../types/perseus/Project.ts";
+import type { ResourceValue } from "../../../types/perseus/ResourceValue.ts";
 import type { Source } from "../../../types/perseus/Source.ts";
 import type { StateMachine } from "../../../types/perseus/StateMachine.ts";
 
@@ -12,12 +13,13 @@ export type MyProject = Omit<
 
 export type MyProjectListItem = Pick<
     Project,
-    "title" | "abbreviation" | "project_type"
+    "title" | "abbreviation" | "project_type" | "is_active"
 > & {
     _id: string;
     foreign_id: string | null;
     source_name: string | null;
     current_states: string[];
+    source: Pick<Source, "predecessor_id"> | null;
 };
 
 export type ComputeProjectOverviewItem = {
@@ -25,11 +27,14 @@ export type ComputeProjectOverviewItem = {
     title: string | null;
     compute_project_id: string;
     states: string[];
-    recent_jobs: {
+    start?: Date | string | null;
+    end?: Date | string | null;
+    granted_resources?: ResourceValue[];
+    recent_jobs?: {
         date: string;
         count: number;
     }[];
-    pending_running_jobs: number;
+    pending_running_jobs?: number;
 };
 
 export type ProjectManagementUser = {

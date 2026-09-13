@@ -7,6 +7,11 @@ import type { ComputeProject } from "./ComputeProject.ts";
 import type { Publication } from "./Publication.ts";
 import type { StateMachine } from "./StateMachine.ts";
 import type { DataDeletionPeriod } from "./DataDeletionPeriod.ts";
+import type { Funding } from "./Funding.ts";
+import {
+    PublicInformationParams,
+    type PublicInformation,
+} from "./PublicInformation.ts";
 
 export type Project = DatabaseItem & {
     abbreviation: string | null;
@@ -30,6 +35,8 @@ export type Project = DatabaseItem & {
     publications: Publication[];
     data_deletion_periods: DataDeletionPeriod[];
     state_machine: StateMachine | null; // this change from PERSEUS is necessary in order to create "new" projects without an initial state machine which will be set in PERSEUS
+    funding: Funding[];
+    public_information: PublicInformation;
     custom_fields: {
         [key: string]: unknown;
         additional_description?: { [key: string]: unknown };
@@ -71,6 +78,8 @@ export const ProjectParams: Project = {
     publications: [],
     data_deletion_periods: [],
     state_machine: null,
+    funding: [],
+    public_information: PublicInformationParams,
     custom_fields: {},
     is_active: false,
 };

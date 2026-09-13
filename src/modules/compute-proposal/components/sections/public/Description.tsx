@@ -26,13 +26,12 @@ export default function Description(): React.ReactElement | null {
                 label="Public description (max. 600 characters)"
                 value={description ?? ""}
                 helperText={
-                    errors[
-                        "custom_fields.additional_description.public_description"
-                    ] ?? `${(description ?? "").length} / 600 characters used`
+                    errors["public_information.description"] ??
+                    `${(description ?? "").length} / 600 characters used`
                 }
                 error={
-                    "custom_fields.additional_description.public_description" in
-                        errors || (description ?? "").length > 600
+                    "public_information.description" in errors ||
+                    (description ?? "").length > 600
                 }
                 required
                 multiline

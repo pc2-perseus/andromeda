@@ -49,6 +49,27 @@ function AppLayout({
     );
 }
 
+function ThemedApp({
+    isDarkMode,
+    updateMode,
+}: {
+    isDarkMode: boolean;
+    updateMode: (isDarkMode: boolean) => void;
+}): React.ReactElement {
+    const config = useConfig();
+    const theme = React.useMemo(
+        () => initializeTheme(isDarkMode, config.theme),
+        [config.theme, isDarkMode]
+    );
+
+    return (
+        <ThemeProvider theme={theme}>
+            <CssBaseline />
+            <AppLayout updateMode={updateMode} />
+        </ThemeProvider>
+    );
+}
+
 export default function App(): React.ReactElement {
     const systemPrefersDarkMode: boolean = useMediaQuery(
         "(prefers-color-scheme: dark)"
@@ -63,7 +84,7 @@ export default function App(): React.ReactElement {
         setDarkMode(isDarkMode);
     }
 
-    const theme = React.useMemo(
+    const baseTheme = React.useMemo(
         () => initializeTheme(isDarkMode),
         [isDarkMode]
     );
@@ -75,7 +96,7 @@ export default function App(): React.ReactElement {
     }, [systemPrefersDarkMode]);
 
     return (
-        <ThemeProvider theme={theme}>
+        <ThemeProvider theme={baseTheme}>
             <CssBaseline />
             <BrowserRouter basename={import.meta.env.BASE_URL}>
                 <QueryErrorResetBoundary>
@@ -85,7 +106,10 @@ export default function App(): React.ReactElement {
                             fallbackRender={(props) => <Error {...props} />}
                         >
                             <Suspense fallback={<Loading />}>
-                                <AppLayout updateMode={updateMode} />
+                                <ThemedApp
+                                    isDarkMode={isDarkMode}
+                                    updateMode={updateMode}
+                                />
                             </Suspense>
                         </ErrorBoundary>
                     )}

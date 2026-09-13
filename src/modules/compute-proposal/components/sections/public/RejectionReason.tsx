@@ -25,14 +25,9 @@ export default function RejectionReason(): React.ReactElement | null {
             <TextField
                 label="Reasons"
                 value={rejectionReason ?? ""}
-                error={
-                    "custom_fields.additional_description.public_rejection_reason" in
-                    errors
-                }
+                error={"public_information.rejection_reason" in errors}
                 helperText={
-                    errors[
-                        "custom_fields.additional_description.public_rejection_reason"
-                    ] ?? undefined
+                    errors["public_information.rejection_reason"] ?? undefined
                 }
                 required
                 multiline

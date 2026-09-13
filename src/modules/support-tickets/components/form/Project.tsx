@@ -1,8 +1,9 @@
 import React from "react";
 import { MenuItem, TextField } from "@mui/material";
-import useMyProjectsQuery from "../../../my-projects/hooks/useMyProjectsQuery.ts";
+import useProjectsOverviewQuery from "../../hooks/useProjectsOverviewQuery.ts";
 import useProjectSelection from "../../hooks/useProjectSelection.ts";
 import useIsSubmitting from "../../hooks/useIsSubmitting.ts";
+import useVisibleProjects from "../../hooks/useVisibleProjects.ts";
 import FormFieldSkeleton from "./FormFieldSkeleton.tsx";
 
 export default function Project(): React.ReactElement {
@@ -10,29 +11,30 @@ export default function Project(): React.ReactElement {
         data: projects = [],
         isPending: loading,
         isError,
-    } = useMyProjectsQuery();
+    } = useProjectsOverviewQuery();
+    const visibleProjects = useVisibleProjects(projects);
     const { value, setValue } = useProjectSelection();
     const isSubmitting = useIsSubmitting();
     const projectInitRef = React.useRef(false);
 
     React.useEffect(() => {
-        if (projects.length === 0) {
+        if (visibleProjects.length === 0) {
             setValue("");
             return;
         }
 
-        const hasSelectedProject = projects.some(
+        const hasSelectedProject = visibleProjects.some(
             (project) => project._id === value
         );
         if (!hasSelectedProject && !projectInitRef.current) {
-            setValue(projects[0]._id ?? "");
+            setValue(visibleProjects[0]._id ?? "");
             projectInitRef.current = true;
         }
-    }, [projects, setValue, value]);
+    }, [setValue, value, visibleProjects]);
 
     const helperText = isError
         ? "Projects could not be loaded."
-        : projects.length === 0
+        : visibleProjects.length === 0
           ? "No user-related projects are available."
           : "Projects are sorted by start date, newest first.";
 
@@ -54,7 +56,7 @@ export default function Project(): React.ReactElement {
             <MenuItem key="none" value="">
                 None
             </MenuItem>
-            {projects.map((project) => (
+            {visibleProjects.map((project) => (
                 <MenuItem key={project._id} value={project._id ?? ""}>
                     {project.abbreviation?.trim() ||
                         project.title?.trim() ||

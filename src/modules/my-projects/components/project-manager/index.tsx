@@ -18,6 +18,8 @@ import { useParams } from "react-router-dom";
 import useMyProjectQuery from "../../hooks/useMyProjectQuery.ts";
 import Loading from "../compute-project-detail/Loading.tsx";
 import UserManagement from "./user-management";
+import Publications from "./publications";
+import Software from "./software";
 
 const TABS = [
     { label: "User management", value: "user-management" },
@@ -157,17 +159,28 @@ export default function ProjectManager(): React.ReactElement {
                         <UserManagement project={project} />
                     </TabPanel>
 
-                    {TABS.filter((tab) => tab.value !== "user-management").map(
-                        (tab) => (
-                            <TabPanel
-                                key={tab.value}
-                                value={tab.value}
-                                sx={{ px: 0 }}
-                            >
-                                <Placeholder label={tab.label} />
-                            </TabPanel>
-                        )
-                    )}
+                    <TabPanel value="software" sx={{ px: 0 }}>
+                        <Software project={project} />
+                    </TabPanel>
+
+                    <TabPanel value="publications" sx={{ px: 0 }}>
+                        <Publications project={project} />
+                    </TabPanel>
+
+                    {TABS.filter(
+                        (tab) =>
+                            tab.value !== "user-management" &&
+                            tab.value !== "software" &&
+                            tab.value !== "publications"
+                    ).map((tab) => (
+                        <TabPanel
+                            key={tab.value}
+                            value={tab.value}
+                            sx={{ px: 0 }}
+                        >
+                            <Placeholder label={tab.label} />
+                        </TabPanel>
+                    ))}
                 </TabContext>
             </Stack>
         </Container>

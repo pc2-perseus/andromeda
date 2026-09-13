@@ -4,8 +4,7 @@ import { useShallow } from "zustand/react/shallow";
 export default (): [string | null, (value: string | null) => void] => {
     const { value, set } = useProjectStore(
         useShallow((state) => ({
-            value: state.project.custom_fields.additional_description
-                ?.public_rejection_reason as string | undefined | null,
+            value: state.project.public_information.rejection_reason,
             set: state.setPublicRejectionReason,
         }))
     );

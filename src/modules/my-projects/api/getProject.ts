@@ -6,7 +6,7 @@ import isoToDates from "../../../utils/isoToDates.ts";
 export default async function getProject(
     id: string
 ): Promise<MyProject | null> {
-    return isoToDates(
+    const project = isoToDates(
         await makeAPICall<MyProject>(
             HTTPMethod.GET,
             `/perseus/service/Andromeda/projects/${id}`,
@@ -14,4 +14,13 @@ export default async function getProject(
             true
         )
     );
+
+    if (project === null) {
+        return null;
+    }
+
+    return {
+        ...project,
+        publications: project.publications,
+    };
 }

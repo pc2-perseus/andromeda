@@ -1,10 +1,6 @@
-// React imports
 import React from "react";
 import { Link as RouterLink } from "react-router-dom";
-
-// MUI imports
 import {
-    Box,
     Card,
     Chip,
     ListItem as MuiListItem,
@@ -13,21 +9,22 @@ import {
     Typography,
 } from "@mui/material";
 
-// Custom imports
-import type { ComputeProjectOverviewItem } from "../../types/project.ts";
-import StateChip from "../StateChip.tsx";
-import RecentJobsChart from "./RecentJobsChart.tsx";
+import useOverviewData from "../../../hooks/useOverviewData.ts";
+import type { ComputeProjectOverviewItem } from "../../../types/project.ts";
+import { OverviewData } from "../../../types/overviewData.ts";
+import StateChip from "../../StateChip.tsx";
+import JobsOverview from "./JobsOverview.tsx";
+import PrioritiesOverview from "./PrioritiesOverview.tsx";
 
 export default function ListItem({
     project,
 }: {
     project: ComputeProjectOverviewItem;
 }): React.ReactElement {
+    const overviewData = useOverviewData();
     const {
         project_oid: projectOid,
         compute_project_id: computeProjectId,
-        pending_running_jobs: pendingRunningJobs,
-        recent_jobs: recentJobs,
         states,
         title,
     } = project;
@@ -104,45 +101,16 @@ export default function ListItem({
                             </Stack>
                         </Stack>
 
-                        <Stack
-                            direction={{ xs: "column", sm: "row" }}
-                            spacing={{ xs: 1.5, sm: 4, md: 10 }}
-                        >
-                            <Box sx={{ height: 160, flex: 1, minWidth: 0 }}>
-                                <RecentJobsChart jobs={recentJobs} />
-                            </Box>
-
-                            <Stack
-                                sx={{
-                                    textAlign: { xs: "left", sm: "right" },
-                                    justifyContent: "flex-end",
-                                    alignItems: {
-                                        xs: "flex-start",
-                                        sm: "flex-end",
-                                    },
-                                }}
-                            >
-                                <Typography
-                                    variant="h3"
-                                    sx={{
-                                        fontFamily: "monospace",
-                                        fontSize: { xs: "2.25rem", md: "3rem" },
-                                    }}
-                                >
-                                    {pendingRunningJobs.toLocaleString()}
-                                </Typography>
-
-                                <Typography
-                                    variant="caption"
-                                    noWrap
-                                    sx={{
-                                        color: "text.secondary",
-                                    }}
-                                >
-                                    PENDING & RUNNING JOBS
-                                </Typography>
-                            </Stack>
-                        </Stack>
+                        {overviewData === OverviewData.JOBS ? (
+                            <JobsOverview
+                                recentJobs={project.recent_jobs}
+                                pendingRunningJobs={
+                                    project.pending_running_jobs
+                                }
+                            />
+                        ) : (
+                            <PrioritiesOverview project={project} />
+                        )}
                     </Stack>
                 </ListItemButton>
             </MuiListItem>

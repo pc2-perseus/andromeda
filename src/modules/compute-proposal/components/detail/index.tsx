@@ -118,25 +118,11 @@ export default function ComputeProposalDetails(): React.ReactElement | null {
         ])
     );
 
-    const fundingTableData: string[] = [];
-
-    if (project.custom_fields["funding"] !== undefined) {
-        const fundingData: { [key: string]: string | null } = project
-            .custom_fields["funding"] as { [key: string]: string | null };
-        Object.keys(fundingData).forEach((key: string) => {
-            if (key !== "other") {
-                if (fundingData[key] !== null && !key.includes("$")) {
-                    if (`${key}$org` in fundingData) {
-                        fundingTableData.push(
-                            `${key}, ${fundingData[`${key}$org`]} (${fundingData[key]})`
-                        );
-                    } else {
-                        fundingTableData.push(`${key} (${fundingData[key]})`);
-                    }
-                }
-            }
-        });
-    }
+    const fundingTableData = project.funding.map((funding) =>
+        funding.identifier
+            ? `${funding.agency} (${funding.identifier})`
+            : funding.agency
+    );
 
     return (
         <DetailPageLayout theme={theme}>
@@ -208,14 +194,8 @@ export default function ComputeProposalDetails(): React.ReactElement | null {
                                 )}
                             </>
                         ),
-                        "Further funding information":
-                            project.custom_fields["funding"] !== undefined
-                                ? (
-                                      project.custom_fields["funding"] as {
-                                          [key: string]: string;
-                                      }
-                                  )["other"]
-                                : null,
+                        "Further funding information": project.custom_fields
+                            .funding?.other as string,
                     }}
                 />
             </Box>
@@ -246,17 +226,13 @@ export default function ComputeProposalDetails(): React.ReactElement | null {
                 Public information
             </Typography>
             <Box>
-                {project.custom_fields["public_approval"] &&
-                project.custom_fields["additional_description"] ? (
+                {project.public_information.approval ? (
                     <SimpleTable
                         data={{
                             "Publicly visible": "Yes",
-                            "Public title": project.custom_fields[
-                                "additional_description"
-                            ]["public_title"] as string,
-                            "Public description": project.custom_fields[
-                                "additional_description"
-                            ]["public_description"] as string,
+                            "Public title": project.public_information.title,
+                            "Public description":
+                                project.public_information.description,
                             "Additional links": (
                                 <Box
                                     sx={{
@@ -266,12 +242,9 @@ export default function ComputeProposalDetails(): React.ReactElement | null {
                                     }}
                                 >
                                     {parseMarkdown(
-                                        (
-                                            project.custom_fields[
-                                                "additional_description"
-                                            ]["public_links"] as
-                                                string | undefined
-                                        )?.replaceAll("\n", "<br />") ?? ""
+                                        project.public_information.links
+                                            .join("\n")
+                                            .replaceAll("\n", "<br />")
                                     )}
                                 </Box>
                             ),
@@ -281,8 +254,7 @@ export default function ComputeProposalDetails(): React.ReactElement | null {
                     <SimpleTable
                         data={{
                             "Publicly visible": "No",
-                            Reason: project.custom_fields.additional_description
-                                ?.public_rejection_reason as string,
+                            Reason: project.public_information.rejection_reason,
                         }}
                     />
                 )}

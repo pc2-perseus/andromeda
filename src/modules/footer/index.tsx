@@ -12,6 +12,7 @@ import DarkModeIcon from "@mui/icons-material/DarkMode";
 // Custom imports
 import type { FooterLinkCollection } from "./types/FooterLinkCollection.ts";
 import MobileLinkCollection from "./components/MobileLinkCollection.tsx";
+import IconLarge from "../../components/IconLarge.tsx";
 
 export default function Footer({
     updateMode,
@@ -183,18 +184,21 @@ export default function Footer({
             >
                 <Box
                     sx={{
+                        display: "flex",
+                        alignItems: "center",
                         maxWidth: { xs: undefined, md: "300px" },
                         width: { xs: "100%", md: undefined },
                     }}
                 >
-                    <img
-                        src="/icon_long.png"
+                    <IconLarge
                         style={{
                             width: "100%",
+                            maxWidth: "100%",
+                            maxHeight: "5rem",
                             marginRight: "6px",
-                            filter: "brightness(0) invert(1)",
+                            objectFit: "contain",
+                            objectPosition: "left center",
                         }}
-                        alt="logo"
                     />
                 </Box>
                 <Box

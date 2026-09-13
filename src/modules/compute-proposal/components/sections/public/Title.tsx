@@ -27,15 +27,8 @@ export default function Title(): React.ReactElement | null {
             <TextField
                 label={`Public title (max. ${MAX_TITLE_LENGTH} characters)`}
                 value={title ?? ""}
-                error={
-                    "custom_fields.additional_description.public_title" in
-                    errors
-                }
-                helperText={
-                    errors[
-                        "custom_fields.additional_description.public_title"
-                    ] ?? undefined
-                }
+                error={"public_information.title" in errors}
+                helperText={errors["public_information.title"] ?? undefined}
                 slotProps={{
                     htmlInput: {
                         maxLength: MAX_TITLE_LENGTH,

@@ -1,7 +1,7 @@
 import type { DatabaseItem } from "./DatabaseItem.ts";
 
 export type PublicationDetails = DatabaseItem & {
-    source: "semanticscholar" | "crossref";
+    source: "semanticscholar" | "crossref" | "bibtex";
     title: string | null;
     authors: string[];
     abstract: string | null;

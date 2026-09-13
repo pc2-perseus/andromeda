@@ -38,13 +38,7 @@ function selectPhase(
                 today.isSame(dayjs(phase.start))) &&
             (today.isBefore(dayjs(phase.end)) || today.isSame(dayjs(phase.end)))
     );
-    if (currentPhase) {
-        return currentPhase;
-    }
-
-    return [...phases].sort(
-        (left, right) => dayjs(right.end).valueOf() - dayjs(left.end).valueOf()
-    )[0];
+    return currentPhase ?? null;
 }
 
 function selectGrantedResourceValue(
@@ -71,13 +65,7 @@ function selectGrantedResourceValue(
             (today.isBefore(dayjs(resourceValue.end)) ||
                 today.isSame(dayjs(resourceValue.end)))
     );
-    if (currentResourceValue) {
-        return currentResourceValue;
-    }
-
-    return [...matchingResourceValues].sort(
-        (left, right) => dayjs(right.end).valueOf() - dayjs(left.end).valueOf()
-    )[0];
+    return currentResourceValue ?? null;
 }
 
 export default function useClusterResourceGroups({

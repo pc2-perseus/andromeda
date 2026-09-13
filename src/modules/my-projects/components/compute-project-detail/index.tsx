@@ -21,6 +21,7 @@ import UsageChart from "./usage-chart/index.tsx";
 import JobTable from "./jobs/index.tsx";
 import ClusterResources from "./cluster-resources/index.tsx";
 import InformationCard from "./info";
+import ServiceCatalogCard from "./service-catalog";
 
 export default function ComputeProjectDetail(): React.ReactElement {
     const {
@@ -149,6 +150,8 @@ export default function ComputeProjectDetail(): React.ReactElement {
 
                     <Grid size={12}>
                         <Stack spacing={2}>
+                            <ServiceCatalogCard project={project} />
+
                             <Card variant="outlined">
                                 <CardContent>
                                     <Typography variant="h5" sx={{ mb: 2 }}>

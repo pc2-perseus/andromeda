@@ -1,4 +1,4 @@
-import type { Theme } from "@mui/material";
+import type { Theme, ThemeOptions } from "@mui/material/styles";
 import { createTheme } from "@mui/material/styles";
 import type {} from "@mui/x-date-pickers/themeAugmentation";
 
@@ -14,8 +14,11 @@ const secondary = {
     dark: "#33665c",
 };
 
-export default function initializeTheme(isDarkMode: boolean): Theme {
-    return createTheme({
+export default function initializeTheme(
+    isDarkMode: boolean,
+    themeOptions?: ThemeOptions
+): Theme {
+    const defaultThemeOptions: ThemeOptions = {
         palette: {
             secondary: secondary,
             primary: primary,
@@ -28,22 +31,28 @@ export default function initializeTheme(isDarkMode: boolean): Theme {
         components: {
             MuiOutlinedInput: {
                 styleOverrides: {
-                    root: {
+                    root: ({ theme }) => ({
                         "&:hover .MuiOutlinedInput-notchedOutline": {
-                            borderColor: primary.main,
+                            borderColor: theme.palette.primary.main,
                         },
-                    },
+                    }),
                 },
             },
             MuiPickersOutlinedInput: {
                 styleOverrides: {
-                    root: {
+                    root: ({ theme }) => ({
                         "&:hover .MuiPickersOutlinedInput-notchedOutline": {
-                            borderColor: primary.main,
+                            borderColor: theme.palette.primary.main,
                         },
-                    },
+                    }),
                 },
             },
         },
-    });
+    };
+
+    if (themeOptions === undefined) {
+        return createTheme(defaultThemeOptions);
+    }
+
+    return createTheme(defaultThemeOptions, themeOptions);
 }

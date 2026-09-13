@@ -1,9 +1,29 @@
 // React imports
 import React from "react";
 
+// Custom imports
+import useConfig from "../hooks/useConfig.ts";
+import iconToSrc from "../utils/iconToSrc.ts";
+
 export default function Logo(
-    props: React.SVGAttributes<SVGElement>
+    props: React.SVGAttributes<SVGSVGElement> &
+        React.ImgHTMLAttributes<HTMLImageElement>
 ): React.ReactElement {
+    const { icon_sm } = useConfig();
+
+    if (icon_sm) {
+        const { color: _, ...imageProps } = props;
+
+        return (
+            <img
+                {...imageProps}
+                alt="Logo"
+                aria-hidden="true"
+                src={iconToSrc(icon_sm)}
+            />
+        );
+    }
+
     return (
         <svg
             xmlns="http://www.w3.org/2000/svg"

@@ -6,7 +6,7 @@ import { Alert, Link, Stack } from "@mui/material";
 
 // Custom imports
 import useComputeProjectsQuery from "../../hooks/useComputeProjectsQuery.ts";
-import ListItem from "./ListItem.tsx";
+import ListItem from "./item";
 import ListSkeleton from "./ListSkeleton.tsx";
 
 export default function List(): React.ReactElement {

@@ -88,6 +88,39 @@ export const customFieldsSchema = yup.object({
     checkboxes: yup.object().nullable(),
 });
 
+export const publicInformationSchema = yup
+    .object({
+        approval: yup.boolean().required(),
+        title: yup.string().nullable(),
+        description: yup.string().nullable(),
+        rejection_reason: yup.string().nullable(),
+        links: yup.array().of(yup.string().required()).required(),
+    })
+    .required()
+    .when("approval", {
+        is: true,
+        then: (schema) =>
+            schema.shape({
+                title: yup
+                    .string()
+                    .required("Please enter a public project title"),
+                description: yup
+                    .string()
+                    .required("Please enter a public project description"),
+                rejection_reason: yup.string().nullable(),
+            }),
+        otherwise: (schema) =>
+            schema.shape({
+                title: yup.string().nullable(),
+                description: yup.string().nullable(),
+                rejection_reason: yup
+                    .string()
+                    .required(
+                        "Please enter a reason why your project cannot be publicly displayed"
+                    ),
+            }),
+    });
+
 export const projectSchema = yup
     .object()
     .shape({
@@ -215,6 +248,7 @@ export const projectSchema = yup
             .required(),
 
         custom_fields: customFieldsSchema,
+        public_information: publicInformationSchema,
     })
     .test(
         "at-least-one-role",

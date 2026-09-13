@@ -4,7 +4,7 @@ import { useShallow } from "zustand/react/shallow";
 export default (): [boolean, (value: boolean) => void] => {
     const { value, set } = useProjectStore(
         useShallow((state) => ({
-            value: Boolean(state.project.custom_fields.public_approval),
+            value: state.project.public_information.approval,
             set: state.setIsPublicApproval,
         }))
     );

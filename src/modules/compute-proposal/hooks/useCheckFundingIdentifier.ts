@@ -2,15 +2,23 @@ import React from "react";
 import type { FundingItem } from "../types/FundingItem.ts";
 import useFundingItem from "./useFundingItem.ts";
 import useIdentifierCheck from "./useIdentifierCheck.ts";
+import { useProjectStore } from "../store/project.ts";
 
 export default function useCheckFundingIdentifier(item: FundingItem) {
     const [storedFundingIdentifier, setStoredFundingIdentifier] =
         useFundingItem(item.name);
     const [storedInstitution] = useFundingItem(`${item.name}$org`);
+    const hasFundingEntry = useProjectStore((state) =>
+        state.project.funding.some((funding) => {
+            if (funding.agency === item.name) {
+                return true;
+            }
 
-    const [checked, setChecked] = React.useState(
-        Boolean(storedFundingIdentifier)
+            return funding.agency.startsWith(`${item.name}, `);
+        })
     );
+
+    const [checked, setChecked] = React.useState(hasFundingEntry);
     const [fundingIdentifier, setFundingIdentifier] = React.useState(
         storedFundingIdentifier ?? ""
     );
@@ -26,7 +34,7 @@ export default function useCheckFundingIdentifier(item: FundingItem) {
 
     React.useEffect(() => {
         if (!checked) {
-            setStoredFundingIdentifier(item.add_institution ? "$" : null);
+            setStoredFundingIdentifier(null);
             return;
         }
 

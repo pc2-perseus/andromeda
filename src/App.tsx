@@ -21,6 +21,7 @@ import useResourcesQuery from "./hooks/useResourcesQuery.ts";
 import useAuth from "./hooks/useAuth.ts";
 import { QueryErrorResetBoundary } from "@tanstack/react-query";
 import { ErrorBoundary } from "react-error-boundary";
+import { SnackbarProvider } from "notistack";
 import Loading from "./pages/Loading.tsx";
 import Error from "./pages/Error.tsx";
 
@@ -98,23 +99,25 @@ export default function App(): React.ReactElement {
     return (
         <ThemeProvider theme={baseTheme}>
             <CssBaseline />
-            <BrowserRouter basename={import.meta.env.BASE_URL}>
-                <QueryErrorResetBoundary>
-                    {({ reset }) => (
-                        <ErrorBoundary
-                            onReset={reset}
-                            fallbackRender={(props) => <Error {...props} />}
-                        >
-                            <Suspense fallback={<Loading />}>
-                                <ThemedApp
-                                    isDarkMode={isDarkMode}
-                                    updateMode={updateMode}
-                                />
-                            </Suspense>
-                        </ErrorBoundary>
-                    )}
-                </QueryErrorResetBoundary>
-            </BrowserRouter>
+            <SnackbarProvider autoHideDuration={6000}>
+                <BrowserRouter basename={import.meta.env.BASE_URL}>
+                    <QueryErrorResetBoundary>
+                        {({ reset }) => (
+                            <ErrorBoundary
+                                onReset={reset}
+                                fallbackRender={(props) => <Error {...props} />}
+                            >
+                                <Suspense fallback={<Loading />}>
+                                    <ThemedApp
+                                        isDarkMode={isDarkMode}
+                                        updateMode={updateMode}
+                                    />
+                                </Suspense>
+                            </ErrorBoundary>
+                        )}
+                    </QueryErrorResetBoundary>
+                </BrowserRouter>
+            </SnackbarProvider>
         </ThemeProvider>
     );
 }

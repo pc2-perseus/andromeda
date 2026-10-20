@@ -16,7 +16,6 @@ import useAddPublicationMutation from "../../../hooks/useAddPublicationMutation.
 import useIsPIorPC from "../../../hooks/useIsPIorPC.ts";
 import useProjectPublicationsQuery from "../../../hooks/useProjectPublicationsQuery.ts";
 import type { MyProject } from "../../../types/project.ts";
-import AutoHideSnackbar from "../user-management/AutoHideSnackbar.tsx";
 import AddPublicationDialog from "./components/AddPublicationDialog";
 import PublicationList from "./components/PublicationList.tsx";
 import { findProjectOrganizationName } from "./utils.ts";
@@ -128,12 +127,6 @@ export default function Publications({
                 onClose={() => setDialogOpen(false)}
                 onSubmit={(payload) => addMutation.mutateAsync(payload)}
             />
-
-            {addMutation.isSuccess ? (
-                <AutoHideSnackbar severity="success">
-                    Publication added successfully.
-                </AutoHideSnackbar>
-            ) : null}
         </Stack>
     );
 }

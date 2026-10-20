@@ -13,7 +13,6 @@ import {
     Typography,
 } from "@mui/material";
 
-import { APIError } from "../../../../../api/APIError.ts";
 import parseMarkdown from "../../../../../utils/parseMarkdown.ts";
 import useCreateServiceCatalogRequestMutation from "../../../hooks/useCreateServiceCatalogRequestMutation.ts";
 import useServiceCatalogAvailableItemsQuery from "../../../hooks/useServiceCatalogAvailableItemsQuery.ts";
@@ -31,7 +30,6 @@ import {
     serviceCatalogTerms,
     serviceRequiresHpcCenterPermission,
 } from "../../../utils/serviceCatalog.ts";
-import AutoHideSnackbar from "../user-management/AutoHideSnackbar.tsx";
 import ServiceTargetSelector from "./ServiceTargetSelector.tsx";
 import type { EnableTargetMode, ServiceTargetBlockReasons } from "./types.ts";
 
@@ -55,16 +53,14 @@ export default function EnableServiceDialog({
     >({});
     const [selectedUsersByComputeProject, setSelectedUsersByComputeProject] =
         React.useState<Record<string, string[]>>({});
-    const [createRequestErrorMessage, setCreateRequestErrorMessage] =
-        React.useState<string | null>(null);
     const { data: users = [], isPending: usersIsPending } =
         useUsersQuery(projectOid);
-    const {
-        isError: createRequestIsError,
-        isPending: createRequestIsPending,
-        isSuccess: createRequestIsSuccess,
-        mutateAsync: createRequest,
-    } = useCreateServiceCatalogRequestMutation(projectOid);
+    const { isPending: createRequestIsPending, mutateAsync: createRequest } =
+        useCreateServiceCatalogRequestMutation(projectOid, {
+            success: "Service catalog request was submitted.",
+            error: "The service catalog request could not be submitted.",
+            conflict: "A request for these users has already been made",
+        });
     const { data: availableItems = [] } =
         useServiceCatalogAvailableItemsQuery(projectOid);
     const { data: requests = [] } =
@@ -214,7 +210,6 @@ export default function EnableServiceDialog({
 
     function close() {
         if (!loading) {
-            setCreateRequestErrorMessage(null);
             onClose();
         }
     }
@@ -254,35 +249,16 @@ export default function EnableServiceDialog({
             return;
         }
 
-        setCreateRequestErrorMessage(null);
-
         try {
-            await Promise.all(
-                payloads.map((payload) => createRequest(payload))
-            );
+            await createRequest(payloads);
             onClose();
-        } catch (error) {
-            setCreateRequestErrorMessage(
-                error instanceof APIError && error.code === 409
-                    ? "A request for these users has already been made"
-                    : "The service catalog request could not be submitted."
-            );
+        } catch {
+            // The mutation wrapper reports the error.
         }
     }
 
     return (
         <>
-            {createRequestIsSuccess ? (
-                <AutoHideSnackbar severity="success">
-                    Service catalog request was submitted.
-                </AutoHideSnackbar>
-            ) : null}
-            {createRequestIsError ? (
-                <AutoHideSnackbar severity="error">
-                    {createRequestErrorMessage ??
-                        "The service catalog request could not be submitted."}
-                </AutoHideSnackbar>
-            ) : null}
             <Dialog open={open} onClose={close} fullWidth maxWidth="md">
                 <DialogTitle>
                     {service

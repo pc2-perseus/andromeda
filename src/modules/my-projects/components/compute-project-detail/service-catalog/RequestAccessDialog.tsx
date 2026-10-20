@@ -19,7 +19,6 @@ import parseMarkdown from "../../../../../utils/parseMarkdown.ts";
 import useCreateServiceCatalogRequestMutation from "../../../hooks/useCreateServiceCatalogRequestMutation.ts";
 import type { ServiceTile } from "../../../types/serviceCatalog.ts";
 import { serviceCatalogTerms } from "../../../utils/serviceCatalog.ts";
-import AutoHideSnackbar from "../../project-manager/user-management/AutoHideSnackbar.tsx";
 
 export default function RequestAccessDialog({
     projectOid,
@@ -33,12 +32,11 @@ export default function RequestAccessDialog({
     const { computeProjectId = "" }: { computeProjectId?: string } =
         useParams();
     const auth = useAuth();
-    const {
-        isError: createRequestIsError,
-        isPending: createRequestIsPending,
-        isSuccess: createRequestIsSuccess,
-        mutateAsync: createRequest,
-    } = useCreateServiceCatalogRequestMutation(projectOid);
+    const { isPending: createRequestIsPending, mutateAsync: createRequest } =
+        useCreateServiceCatalogRequestMutation(projectOid, {
+            success: "Service access request was submitted.",
+            error: "The service access request could not be submitted.",
+        });
     const [acceptedTermsFor, setAcceptedTermsFor] = React.useState<
         string | null
     >(null);
@@ -69,22 +67,12 @@ export default function RequestAccessDialog({
             });
             close();
         } catch {
-            // The mutation state renders the error snackbar.
+            // The mutation callback reports the error.
         }
     }
 
     return (
         <>
-            {createRequestIsSuccess ? (
-                <AutoHideSnackbar severity="success">
-                    Service access request was submitted.
-                </AutoHideSnackbar>
-            ) : null}
-            {createRequestIsError ? (
-                <AutoHideSnackbar severity="error">
-                    The service access request could not be submitted.
-                </AutoHideSnackbar>
-            ) : null}
             <Dialog
                 open={tile !== null}
                 onClose={close}

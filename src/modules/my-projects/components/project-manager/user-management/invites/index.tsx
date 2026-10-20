@@ -5,7 +5,6 @@ import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import useInviteUserMutation from "../../../../hooks/useInviteUserMutation.ts";
 import useInvitesQuery from "../../../../hooks/useInvitesQuery.ts";
 import type { UserInvite } from "../../../../../../types/perseus/UserInvite.ts";
-import AutoHideSnackbar from "../AutoHideSnackbar.tsx";
 import DataGridShell from "../DataGridShell.tsx";
 import InviteDialog from "./InviteDialog.tsx";
 import type { MyProject } from "../../../../types/project.ts";
@@ -27,21 +26,13 @@ export default function InvitesTable({
         isError,
         isPending,
     } = useInvitesQuery(project._id as string);
-    const {
-        isError: inviteIsError,
-        isPending: inviteIsPending,
-        isSuccess: inviteIsSuccess,
-        mutateAsync: invite,
-        variables: inviteVariables,
-    } = useInviteUserMutation(project._id as string);
+    const { isPending: inviteIsPending, mutateAsync: invite } =
+        useInviteUserMutation(project._id as string);
     const [inviteDialogOpen, setInviteDialogOpen] = React.useState(false);
 
     const inviteUser = React.useCallback(
         async (email: string, computeProjectId: string): Promise<void> => {
-            await invite({
-                computeProjectId,
-                email,
-            });
+            await invite({ computeProjectId, email });
         },
         [invite]
     );
@@ -89,19 +80,6 @@ export default function InvitesTable({
                     Invite user
                 </Button>
             </Stack>
-
-            {inviteIsSuccess ? (
-                <AutoHideSnackbar severity="success">
-                    {inviteVariables?.email} was invited or added to{" "}
-                    {inviteVariables?.computeProjectId}.
-                </AutoHideSnackbar>
-            ) : null}
-
-            {inviteIsError ? (
-                <AutoHideSnackbar severity="error">
-                    The invitation could not be created.
-                </AutoHideSnackbar>
-            ) : null}
 
             {isError ? (
                 <Alert severity="error">

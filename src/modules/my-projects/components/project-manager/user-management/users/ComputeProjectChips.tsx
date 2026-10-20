@@ -7,7 +7,6 @@ import type {
     MyProject,
     ProjectManagementUser,
 } from "../../../../types/project.ts";
-import AutoHideSnackbar from "../AutoHideSnackbar.tsx";
 
 export default function ComputeProjectChips({
     user,
@@ -17,20 +16,10 @@ export default function ComputeProjectChips({
     project: MyProject;
 }): React.ReactElement {
     const projectOid = project._id as string;
-    const {
-        isError: addUserIsError,
-        isPending: addUserIsPending,
-        isSuccess: addUserIsSuccess,
-        mutateAsync: addUser,
-        variables: addUserVariables,
-    } = useAddUserMutation(projectOid);
-    const {
-        isError: removeUserIsError,
-        isPending: removeUserIsPending,
-        isSuccess: removeUserIsSuccess,
-        mutateAsync: removeUser,
-        variables: removeUserVariables,
-    } = useRemoveUserMutation(projectOid);
+    const { isPending: addUserIsPending, mutate: addUser } =
+        useAddUserMutation(projectOid);
+    const { isPending: removeUserIsPending, mutate: removeUser } =
+        useRemoveUserMutation(projectOid);
     const mutationPending = addUserIsPending || removeUserIsPending;
 
     if (project.compute_projects.length === 0) {
@@ -39,27 +28,6 @@ export default function ComputeProjectChips({
 
     return (
         <>
-            {addUserIsSuccess ? (
-                <AutoHideSnackbar severity="success">
-                    User was added to {addUserVariables?.computeProjectId}.
-                </AutoHideSnackbar>
-            ) : null}
-            {removeUserIsSuccess ? (
-                <AutoHideSnackbar severity="success">
-                    User was removed from{" "}
-                    {removeUserVariables?.computeProjectId}.
-                </AutoHideSnackbar>
-            ) : null}
-            {addUserIsError ? (
-                <AutoHideSnackbar severity="error">
-                    The project membership could not be updated.
-                </AutoHideSnackbar>
-            ) : null}
-            {removeUserIsError ? (
-                <AutoHideSnackbar severity="error">
-                    The project membership could not be updated.
-                </AutoHideSnackbar>
-            ) : null}
             <Stack direction="row" spacing={0.75} sx={{ flexWrap: "wrap" }}>
                 {project.compute_projects.map((computeProject) => {
                     const computeProjectId = computeProject.compute_project_id;
@@ -94,17 +62,17 @@ export default function ComputeProjectChips({
                                             : undefined
                                     }
                                     onClick={() => {
-                                        void (
-                                            isMember
-                                                ? removeUser({
-                                                      computeProjectId,
-                                                      personId: user.person_id,
-                                                  })
-                                                : addUser({
-                                                      computeProjectId,
-                                                      personId: user.person_id,
-                                                  })
-                                        ).catch(() => undefined);
+                                        if (isMember) {
+                                            removeUser({
+                                                computeProjectId,
+                                                personId: user.person_id,
+                                            });
+                                        } else {
+                                            addUser({
+                                                computeProjectId,
+                                                personId: user.person_id,
+                                            });
+                                        }
                                     }}
                                 />
                             </span>

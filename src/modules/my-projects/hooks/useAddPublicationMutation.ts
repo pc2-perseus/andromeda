@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { enqueueSnackbar } from "notistack";
 
 import addPublication, {
     type AddPublicationPayload,
@@ -11,6 +12,9 @@ export default function useAddPublicationMutation(projectId: string) {
         mutationFn: (payload: Omit<AddPublicationPayload, "project_oid">) =>
             addPublication({ ...payload, project_oid: projectId }),
         onSuccess: async () => {
+            enqueueSnackbar("Publication added successfully.", {
+                variant: "success",
+            });
             await queryClient.invalidateQueries({
                 queryKey: ["project-management", projectId, "publications"],
             });

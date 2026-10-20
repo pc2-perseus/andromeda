@@ -3,12 +3,12 @@ import { Button, Stack, Typography } from "@mui/material";
 import CheckIcon from "@mui/icons-material/Check";
 import CloseIcon from "@mui/icons-material/Close";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
+import { enqueueSnackbar } from "notistack";
 
 import useDecideServiceCatalogRequestPiPcMutation from "../../../hooks/useDecideServiceCatalogRequestPiPcMutation.ts";
 import useServiceCatalogItemsQuery from "../../../hooks/useServiceCatalogItemsQuery.ts";
 import useServiceCatalogPiPcRequestsQuery from "../../../hooks/useServiceCatalogPiPcRequestsQuery.ts";
 import useUsersQuery from "../../../hooks/useUsersQuery.ts";
-import AutoHideSnackbar from "../user-management/AutoHideSnackbar.tsx";
 import DataGridShell from "../user-management/DataGridShell.tsx";
 import type { ServiceCatalogRequestRow } from "./types.ts";
 import { fullName } from "./utils.ts";
@@ -37,13 +37,8 @@ export default function RequestsTable({
         isPending: usersIsPending,
         isError: usersIsError,
     } = useUsersQuery(projectOid);
-    const {
-        isError,
-        isPending,
-        isSuccess,
-        mutateAsync: decideRequest,
-        variables,
-    } = useDecideServiceCatalogRequestPiPcMutation(projectOid);
+    const { isPending, mutate: decideRequest } =
+        useDecideServiceCatalogRequestPiPcMutation(projectOid);
 
     const servicesById = React.useMemo(
         () =>
@@ -83,6 +78,15 @@ export default function RequestsTable({
     );
     const loading = servicesIsPending || requestsIsPending || usersIsPending;
     const hasLoadError = servicesIsError || requestsIsError || usersIsError;
+
+    React.useEffect(() => {
+        if (hasLoadError) {
+            enqueueSnackbar(
+                "There was an error loading service catalog requests.",
+                { variant: "error" }
+            );
+        }
+    }, [hasLoadError]);
 
     const columns = React.useMemo<GridColDef<ServiceCatalogRequestRow>[]>(
         () => [
@@ -130,11 +134,11 @@ export default function RequestsTable({
                                 disabled={isPending || !params.row._id}
                                 onClick={() => {
                                     if (!params.row._id) return;
-                                    void decideRequest({
+                                    decideRequest({
                                         service_catalog_request_oid:
                                             params.row._id,
                                         decision: true,
-                                    }).catch(() => undefined);
+                                    });
                                 }}
                             >
                                 Approve
@@ -147,11 +151,11 @@ export default function RequestsTable({
                                 disabled={isPending || !params.row._id}
                                 onClick={() => {
                                     if (!params.row._id) return;
-                                    void decideRequest({
+                                    decideRequest({
                                         service_catalog_request_oid:
                                             params.row._id,
                                         decision: false,
-                                    }).catch(() => undefined);
+                                    });
                                 }}
                             >
                                 Reject
@@ -166,21 +170,6 @@ export default function RequestsTable({
 
     return (
         <Stack spacing={1}>
-            {isSuccess ? (
-                <AutoHideSnackbar severity="success">
-                    Request was {variables?.decision ? "approved" : "rejected"}.
-                </AutoHideSnackbar>
-            ) : null}
-            {isError ? (
-                <AutoHideSnackbar severity="error">
-                    The request decision could not be saved.
-                </AutoHideSnackbar>
-            ) : null}
-            {hasLoadError ? (
-                <AutoHideSnackbar severity="error">
-                    There was an error loading service catalog requests.
-                </AutoHideSnackbar>
-            ) : null}
             <Typography variant="h6" component="h2">
                 Requests
             </Typography>

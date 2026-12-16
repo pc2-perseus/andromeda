@@ -12,7 +12,9 @@ import type { Cluster } from "../../../types/perseus/Cluster.ts";
 import {
     ABBREVIATION_ALLOWED_PATTERN,
     ABBREVIATION_MAX_LENGTH,
+    PROJECT_DESCRIPTION_MAX_LENGTH,
     PROJECT_TITLE_MAX_LENGTH,
+    PUBLIC_DESCRIPTION_MAX_LENGTH,
 } from "../constants/validation.ts";
 
 const isEmpty = (str: string | null | unknown): boolean =>
@@ -55,71 +57,49 @@ export const customFieldsSchema = yup.object({
             (value) => !value || value.trim().length > 0
         ),
 
-    additional_description: yup
-        .object()
-        .required()
-        .when("public_approval", {
-            is: true,
-            then: (schema) =>
-                schema.shape({
-                    public_title: yup
-                        .string()
-                        .required("Please enter a public project description"),
-                    public_description: yup
-                        .string()
-                        .required("Please enter a public project description"),
-                    public_rejection_reason: yup.string().nullable(),
-                }),
-            otherwise: (schema) =>
-                schema.shape({
-                    public_title: yup.string().nullable(),
-                    public_description: yup.string().nullable(),
-                    public_rejection_reason: yup
-                        .string()
-                        .required(
-                            "Please enter a reason why your project cannot be publicly displayed"
-                        ),
-                }),
-        }),
-
     pc_email: yup.string().nullable(),
     pi_email: yup.string().nullable(),
 
     checkboxes: yup.object().nullable(),
 });
 
+const publicDescriptionSchema = yup
+    .string()
+    .max(
+        PUBLIC_DESCRIPTION_MAX_LENGTH,
+        `Public description can contain a maximum of ${PUBLIC_DESCRIPTION_MAX_LENGTH} characters`
+    )
+    .nullable();
+
 export const publicInformationSchema = yup
     .object({
         approval: yup.boolean().required(),
-        title: yup.string().nullable(),
-        description: yup.string().nullable(),
-        rejection_reason: yup.string().nullable(),
-        links: yup.array().of(yup.string().required()).required(),
-    })
-    .required()
-    .when("approval", {
-        is: true,
-        then: (schema) =>
-            schema.shape({
-                title: yup
-                    .string()
-                    .required("Please enter a public project title"),
-                description: yup
-                    .string()
-                    .required("Please enter a public project description"),
-                rejection_reason: yup.string().nullable(),
+        title: yup
+            .string()
+            .nullable()
+            .when("approval", {
+                is: true,
+                then: (schema) =>
+                    schema.required("Please enter a public project title"),
             }),
-        otherwise: (schema) =>
-            schema.shape({
-                title: yup.string().nullable(),
-                description: yup.string().nullable(),
-                rejection_reason: yup
-                    .string()
-                    .required(
+        description: publicDescriptionSchema.when("approval", {
+            is: true,
+            then: (schema) =>
+                schema.required("Please enter a public project description"),
+        }),
+        rejection_reason: yup
+            .string()
+            .nullable()
+            .when("approval", {
+                is: false,
+                then: (schema) =>
+                    schema.required(
                         "Please enter a reason why your project cannot be publicly displayed"
                     ),
             }),
-    });
+        links: yup.array().of(yup.string().required()).required(),
+    })
+    .required();
 
 export const projectSchema = yup
     .object()
@@ -176,8 +156,10 @@ export const projectSchema = yup
             ),
         description: yup
             .string()
-            .required(
-                "Please enter an abstract explaining your research topic"
+            .required("Please enter an abstract explaining your research topic")
+            .max(
+                PROJECT_DESCRIPTION_MAX_LENGTH,
+                `Abstract can contain a maximum of ${PROJECT_DESCRIPTION_MAX_LENGTH} characters`
             ),
 
         scientific_fields: yup

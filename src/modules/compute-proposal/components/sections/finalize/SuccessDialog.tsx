@@ -20,7 +20,7 @@ export default function SuccessDialog({
                     </Typography>
                 </AlertTitle>
                 You submission was successful, please click anywhere to go to
-                your project overview.
+                your proposal overview.
             </Alert>
         </Dialog>
     );

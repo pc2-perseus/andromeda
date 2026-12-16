@@ -14,8 +14,10 @@ import Name from "./Name.tsx";
 
 export default function UsersTable({
     project,
+    readOnly,
 }: {
     project: MyProject;
+    readOnly: boolean;
 }): React.ReactElement {
     const projectOid = project._id as string;
     const { data: users = [], isError, isPending } = useUsersQuery(projectOid);
@@ -55,7 +57,11 @@ export default function UsersTable({
                 flex: 1.4,
                 sortable: false,
                 renderCell: (params) => (
-                    <ComputeProjectChips user={params.row} project={project} />
+                    <ComputeProjectChips
+                        user={params.row}
+                        project={project}
+                        readOnly={readOnly}
+                    />
                 ),
             },
             {
@@ -66,11 +72,15 @@ export default function UsersTable({
                 filterable: false,
                 disableColumnMenu: true,
                 renderCell: (params) => (
-                    <MakePC user={params.row} project={project} />
+                    <MakePC
+                        user={params.row}
+                        project={project}
+                        readOnly={readOnly}
+                    />
                 ),
             },
         ],
-        [project]
+        [project, readOnly]
     );
 
     return (
@@ -107,10 +117,12 @@ export default function UsersTable({
                     }}
                 />
             </DataGridShell>
-            <Typography variant="body2" sx={{ color: "text.secondary" }}>
-                To add or remove users from compute projects, click on the
-                compute project name.
-            </Typography>
+            {!readOnly && (
+                <Typography variant="body2" sx={{ color: "text.secondary" }}>
+                    To add or remove users from compute projects, click on the
+                    compute project name.
+                </Typography>
+            )}
         </Stack>
     );
 }

@@ -1,5 +1,6 @@
 import React from "react";
 import { Chip, Stack, Tooltip, Typography } from "@mui/material";
+import { readOnlyMessage } from "../readOnlyMessage.ts";
 
 import useAddUserMutation from "../../../../hooks/useAddUserMutation.ts";
 import useRemoveUserMutation from "../../../../hooks/useRemoveUserMutation.ts";
@@ -11,9 +12,11 @@ import type {
 export default function ComputeProjectChips({
     user,
     project,
+    readOnly,
 }: {
     user: ProjectManagementUser;
     project: MyProject;
+    readOnly: boolean;
 }): React.ReactElement {
     const projectOid = project._id as string;
     const { isPending: addUserIsPending, mutate: addUser } =
@@ -38,9 +41,11 @@ export default function ComputeProjectChips({
                         <Tooltip
                             key={computeProjectId}
                             title={
-                                isMember
-                                    ? `Remove user from ${computeProjectId}`
-                                    : `Add user to ${computeProjectId}`
+                                readOnly
+                                    ? readOnlyMessage
+                                    : isMember
+                                      ? `Remove user from ${computeProjectId}`
+                                      : `Add user to ${computeProjectId}`
                             }
                         >
                             <span>
@@ -49,10 +54,10 @@ export default function ComputeProjectChips({
                                     size="small"
                                     color={isMember ? "primary" : "default"}
                                     variant={isMember ? "filled" : "outlined"}
-                                    clickable={!mutationPending}
-                                    disabled={mutationPending}
+                                    clickable={!readOnly && !mutationPending}
+                                    disabled={readOnly || mutationPending}
                                     sx={
-                                        isMember
+                                        isMember && !readOnly
                                             ? {
                                                   "&:hover": {
                                                       bgcolor: "error.light",
@@ -62,6 +67,7 @@ export default function ComputeProjectChips({
                                             : undefined
                                     }
                                     onClick={() => {
+                                        if (readOnly) return;
                                         if (isMember) {
                                             removeUser({
                                                 computeProjectId,

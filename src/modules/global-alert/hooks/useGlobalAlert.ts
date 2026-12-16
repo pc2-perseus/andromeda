@@ -64,9 +64,12 @@ export default function useGlobalAlert(): {
                 getServices(),
             ]);
 
+            const now = Date.now();
             const activeGlobalAlerts = nextEntries
                 .filter(
-                    (entry: SystemStatusEntry): boolean => entry.global_alert
+                    (entry: SystemStatusEntry): boolean =>
+                        entry.global_alert &&
+                        (entry.end === null || entry.end.getTime() >= now)
                 )
                 .sort(compareSystemStatusEntries);
 

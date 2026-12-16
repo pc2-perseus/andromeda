@@ -5,12 +5,12 @@ import {
     Card,
     CardActionArea,
     CardContent,
-    CardMedia,
     Chip,
     Stack,
     Typography,
 } from "@mui/material";
 import type { PublicProjectOverview } from "../../types/PublicProjectOverview.ts";
+import LoadImage from "../LoadImage.tsx";
 
 function projectTitle(project: PublicProjectOverview): string {
     return project.public_information.title ?? "Untitled project";
@@ -35,31 +35,10 @@ export default function Item({
                     alignItems: "stretch",
                 }}
             >
-                {project.public_image_url === null ? (
-                    <Box
-                        sx={{
-                            aspectRatio: "16 / 9",
-                            bgcolor: "action.hover",
-                            display: "grid",
-                            placeItems: "center",
-                            color: "text.secondary",
-                        }}
-                    >
-                        <Typography variant="subtitle2">
-                            No image available
-                        </Typography>
-                    </Box>
-                ) : (
-                    <CardMedia
-                        component="img"
-                        image={project.public_image_url}
-                        alt=""
-                        sx={{
-                            aspectRatio: "16 / 9",
-                            objectFit: "cover",
-                        }}
-                    />
-                )}
+                <LoadImage
+                    imageUrl={project.public_image_url}
+                    aspectRatio="16 / 9"
+                />
                 <CardContent
                     sx={{
                         display: "flex",

@@ -1,4 +1,4 @@
-FROM docker.io/library/nginx:1.31.3-trixie
+FROM docker.io/library/nginx:1.31.9-trixie
 
 COPY dist /usr/share/nginx/html
 COPY nginx.conf /etc/nginx/conf.d/default.conf

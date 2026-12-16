@@ -806,7 +806,10 @@ export const useProjectStore = create<ProjectStore>()(
                                 clusters
                             ).cluster
                     )
-                    .filter((c: Cluster | undefined) => c !== undefined);
+                    .filter(
+                        (cluster): cluster is Cluster =>
+                            cluster !== undefined && cluster.is_active
+                    );
 
                 return [
                     ...new Map(

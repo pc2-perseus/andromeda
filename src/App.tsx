@@ -3,7 +3,7 @@ import React, { Suspense } from "react";
 import { BrowserRouter, useLocation } from "react-router-dom";
 
 // MUI imports
-import { CssBaseline } from "@mui/material";
+import { Alert, AlertTitle, CssBaseline } from "@mui/material";
 import { ThemeProvider } from "@mui/material/styles";
 import useMediaQuery from "@mui/material/useMediaQuery";
 
@@ -16,8 +16,8 @@ import PageRouter from "./PageRouter.tsx";
 import initializeTheme from "./fundamental/initializeTheme.ts";
 import GlobalAlert from "./modules/global-alert";
 import useConfigQuery from "./hooks/useConfigQuery.ts";
-import useConfig from "./hooks/useConfig.ts";
 import useResourcesQuery from "./hooks/useResourcesQuery.ts";
+import useConfig from "./hooks/useConfig.ts";
 import useAuth from "./hooks/useAuth.ts";
 import { QueryErrorResetBoundary } from "@tanstack/react-query";
 import { ErrorBoundary } from "react-error-boundary";
@@ -31,7 +31,7 @@ function AppLayout({
     updateMode: (isDarkMode: boolean) => void;
 }): React.ReactElement {
     useConfigQuery();
-    useResourcesQuery();
+    const resourceQuery = useResourcesQuery();
     useAuth();
 
     const location = useLocation();
@@ -43,6 +43,15 @@ function AppLayout({
             {!isModuleRoute && <Navbar />}
             {config.enabled_modules.includes("global-alert") && <GlobalAlert />}
             <main>
+                {resourceQuery.isError && (
+                    <Alert severity="error" sx={{ m: 2 }}>
+                        <AlertTitle>
+                            Could not load clusters and resources
+                        </AlertTitle>
+                        Some project and system status details may be
+                        unavailable.
+                    </Alert>
+                )}
                 <PageRouter />
             </main>
             {!isModuleRoute && <Footer updateMode={updateMode} />}
@@ -76,12 +85,13 @@ export default function App(): React.ReactElement {
         "(prefers-color-scheme: dark)"
     );
 
-    const [isDarkMode, updateDarkMode] = React.useState<boolean>(
-        isDarkModeActive() !== false
+    const [storedChoice, setStoredChoice] = React.useState<boolean | null>(
+        isDarkModeActive
     );
+    const isDarkMode = storedChoice ?? systemPrefersDarkMode;
 
     function updateMode(isDarkMode: boolean) {
-        updateDarkMode(isDarkMode);
+        setStoredChoice(isDarkMode);
         setDarkMode(isDarkMode);
     }
 
@@ -89,12 +99,6 @@ export default function App(): React.ReactElement {
         () => initializeTheme(isDarkMode),
         [isDarkMode]
     );
-
-    React.useEffect(() => {
-        if (isDarkModeActive() === null) {
-            setDarkMode(systemPrefersDarkMode);
-        }
-    }, [systemPrefersDarkMode]);
 
     return (
         <ThemeProvider theme={baseTheme}>

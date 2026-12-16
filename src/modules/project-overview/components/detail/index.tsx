@@ -21,6 +21,7 @@ import parseMarkdown from "../../../../utils/parseMarkdown.ts";
 import useProjectQuery from "../../hooks/useProjectQuery.ts";
 import type { PublicProjectOverview } from "../../types/PublicProjectOverview.ts";
 import DetailSkeleton from "./Skeleton.tsx";
+import LoadImage from "../LoadImage.tsx";
 
 function formatDate(date: Date): string {
     if (isNaN(date.getTime())) {
@@ -75,35 +76,11 @@ export default function ProjectOverviewDetail(): React.ReactElement {
                 }}
             >
                 <Stack spacing={2}>
-                    {project.public_image_url === null ? (
-                        <Box
-                            sx={{
-                                width: "100%",
-                                aspectRatio: "4 / 3",
-                                bgcolor: "action.hover",
-                                color: "text.secondary",
-                                display: "grid",
-                                placeItems: "center",
-                                borderRadius: 1,
-                            }}
-                        >
-                            <Typography variant="subtitle2">
-                                No image available
-                            </Typography>
-                        </Box>
-                    ) : (
-                        <Box
-                            component="img"
-                            src={project.public_image_url}
-                            alt=""
-                            sx={{
-                                width: "100%",
-                                aspectRatio: "4 / 3",
-                                objectFit: "cover",
-                                borderRadius: 1,
-                            }}
-                        />
-                    )}
+                    <LoadImage
+                        imageUrl={project.public_image_url}
+                        aspectRatio="4 / 3"
+                        borderRadius={1}
+                    />
                     <Paper variant="outlined" sx={{ p: 2, borderRadius: 1 }}>
                         <Stack spacing={2}>
                             <Stack

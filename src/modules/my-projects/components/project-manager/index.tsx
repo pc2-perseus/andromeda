@@ -19,11 +19,11 @@ import useMyProjectQuery from "../../hooks/useMyProjectQuery.ts";
 import Loading from "../compute-project-detail/Loading.tsx";
 import UserManagement from "./user-management";
 import Publications from "./publications";
-import Software from "./software";
+import ServiceCatalogManagement from "./service-catalog";
 
 const TABS = [
     { label: "User management", value: "user-management" },
-    { label: "Software", value: "software" },
+    { label: "Service catalog", value: "service-catalog" },
     { label: "Reports", value: "reports" },
     { label: "Publications", value: "publications" },
     { label: "Extensions", value: "extensions" },
@@ -159,8 +159,8 @@ export default function ProjectManager(): React.ReactElement {
                         <UserManagement project={project} />
                     </TabPanel>
 
-                    <TabPanel value="software" sx={{ px: 0 }}>
-                        <Software project={project} />
+                    <TabPanel value="service-catalog" sx={{ px: 0 }}>
+                        <ServiceCatalogManagement project={project} />
                     </TabPanel>
 
                     <TabPanel value="publications" sx={{ px: 0 }}>
@@ -170,7 +170,7 @@ export default function ProjectManager(): React.ReactElement {
                     {TABS.filter(
                         (tab) =>
                             tab.value !== "user-management" &&
-                            tab.value !== "software" &&
+                            tab.value !== "service-catalog" &&
                             tab.value !== "publications"
                     ).map((tab) => (
                         <TabPanel

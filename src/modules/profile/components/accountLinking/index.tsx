@@ -10,19 +10,32 @@ import useLinkedLoginOptions from "../../hooks/useLinkedLoginOptions.ts";
 export default function AccountLinking(): React.ReactElement {
     const [searchParams, setSearchParams] = useSearchParams();
     const [message, setMessage] = React.useState<{
-        severity: "success" | "error";
+        severity: "success" | "error" | "info";
         text: string;
-    } | null>(null);
-    const initialLinkStatus = React.useRef(searchParams.get("link_status"));
+    } | null>(() => {
+        const linkError = searchParams.get("link_error");
+        if (linkError === "cancelled") {
+            return {
+                severity: "info",
+                text: "Linking was cancelled.",
+            };
+        }
+        if (linkError) {
+            return {
+                severity: "error",
+                text: "The login could not be linked. It may already be linked to another account. Please contact support if the problem persists.",
+            };
+        }
+        if (searchParams.get("link_status") === "success") {
+            return {
+                severity: "success",
+                text: "Your identity was linked successfully.",
+            };
+        }
+        return null;
+    });
     const linkStatus = searchParams.get("link_status");
-    const linkStatusMessage =
-        initialLinkStatus.current === "success"
-            ? {
-                  severity: "success" as const,
-                  text: "Your identity was linked successfully.",
-              }
-            : null;
-    const visibleMessage = message ?? linkStatusMessage;
+    const linkError = searchParams.get("link_error");
 
     const {
         data: linkedProviders,
@@ -42,14 +55,17 @@ export default function AccountLinking(): React.ReactElement {
     });
 
     React.useEffect(() => {
-        if (linkStatus === "success") {
+        if (!linkError && linkStatus === "success") {
             void refetch();
+        }
 
+        if (linkError || linkStatus === "success") {
             const updatedSearchParams = new URLSearchParams(searchParams);
             updatedSearchParams.delete("link_status");
+            updatedSearchParams.delete("link_error");
             setSearchParams(updatedSearchParams, { replace: true });
         }
-    }, [linkStatus, refetch, searchParams, setSearchParams]);
+    }, [linkError, linkStatus, refetch, searchParams, setSearchParams]);
 
     if (isLinkedProvidersPending || isLoginOptionsPending) {
         return <></>;
@@ -71,10 +87,8 @@ export default function AccountLinking(): React.ReactElement {
                 Link multiple login providers to your account.
             </Typography>
 
-            {visibleMessage && (
-                <Alert severity={visibleMessage.severity}>
-                    {visibleMessage.text}
-                </Alert>
+            {message && (
+                <Alert severity={message.severity}>{message.text}</Alert>
             )}
 
             <ProviderList

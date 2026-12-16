@@ -7,6 +7,7 @@ type Provider = {
     identifier: string;
     display_name: string;
     linked: boolean;
+    linkable: boolean;
 };
 
 type Message = {
@@ -21,13 +22,15 @@ export default function ProviderList({
     providers: Provider[];
     setMessage: (msg: Message) => void;
 }): React.ReactElement {
+    const totalLinked = providers.filter((provider) => provider.linked).length;
+
     return (
         <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
             {providers.map((provider) => (
                 <ProviderItem
                     key={provider.identifier}
                     provider={provider}
-                    totalLinked={providers.filter((p) => p.linked).length}
+                    totalLinked={totalLinked}
                     setMessage={setMessage}
                 />
             ))}

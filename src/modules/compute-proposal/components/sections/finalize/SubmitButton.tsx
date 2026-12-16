@@ -22,7 +22,7 @@ export default function SubmitButton({
 }: ButtonProps): React.ReactElement {
     const navigate = useNavigate();
     const [role] = useCurrentRole();
-    const { isValidating, validate } = useValidate();
+    const { isValidating, validate, errors } = useValidate();
     const { isSubmitting, submit } = useSubmit();
 
     const [success, setSuccess] = React.useState<boolean>(false);
@@ -76,7 +76,11 @@ export default function SubmitButton({
                 isOpen={success && !error}
                 onClose={handleMessageClose}
             />
-            <ErrorDialog error={error} onClose={handleMessageClose} />
+            <ErrorDialog
+                error={error}
+                validationErrors={errors}
+                onClose={handleMessageClose}
+            />
 
             <Backdrop open={isDisabled}>
                 <CircularProgress />

@@ -8,7 +8,7 @@ import EnabledServices from "./EnabledServices.tsx";
 import EnableServiceDialog from "./EnableServiceDialog.tsx";
 import RequestsTable from "./RequestsTable.tsx";
 
-export default function Software({
+export default function ServiceCatalogManagement({
     project,
 }: {
     project: MyProject;

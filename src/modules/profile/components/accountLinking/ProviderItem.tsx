@@ -9,6 +9,7 @@ type Props = {
         identifier: string;
         display_name: string;
         linked: boolean;
+        linkable: boolean;
     };
     totalLinked: number;
     setMessage: (msg: { severity: "success" | "error"; text: string }) => void;
@@ -58,7 +59,11 @@ export default function ProviderItem({
         >
             <Typography>{provider.display_name}</Typography>
 
-            {provider.linked ? (
+            {!provider.linkable ? (
+                <Typography color="text.secondary">
+                    {provider.linked ? "Linked" : "Not linked"}
+                </Typography>
+            ) : provider.linked ? (
                 <Tooltip
                     title={
                         isLastProvider

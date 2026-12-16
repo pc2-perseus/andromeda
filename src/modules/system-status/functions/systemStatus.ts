@@ -105,7 +105,16 @@ export function getSystemStatusEntryKey(entry: SystemStatusEntry): string {
 export function getSystemStatusEntryFingerprint(
     entry: SystemStatusEntry
 ): string {
-    return JSON.stringify(entry._id);
+    return JSON.stringify([
+        entry._id,
+        entry.title,
+        entry.description,
+        entry.category,
+        entry.status_type,
+        entry.start?.toISOString() ?? null,
+        entry.end?.toISOString() ?? null,
+        [...entry.service_oids].sort(),
+    ]);
 }
 
 export function compareSystemStatusEntries(

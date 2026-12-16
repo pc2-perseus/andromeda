@@ -1,11 +1,16 @@
 export default function isDarkModeActive(): boolean | null {
-    if (localStorage.getItem("andromeda.isDarkMode") === null) {
+    try {
+        const storedChoice = localStorage.getItem("andromeda.isDarkMode");
+        return storedChoice === null ? null : storedChoice === "y";
+    } catch {
         return null;
-    } else {
-        return localStorage.getItem("andromeda.isDarkMode") === "y";
     }
 }
 
 export function setDarkMode(active: boolean): void {
-    localStorage.setItem("andromeda.isDarkMode", active ? "y" : "n");
+    try {
+        localStorage.setItem("andromeda.isDarkMode", active ? "y" : "n");
+    } catch {
+        // The current session can still use the chosen mode without storage.
+    }
 }

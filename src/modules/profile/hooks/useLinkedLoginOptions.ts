@@ -6,11 +6,11 @@ export default function useLinkedLoginOptions(params: {
     options: LoginOption[];
 }) {
     const { linked, options } = params;
+    const linkedIdentifiers = new Set(linked.map((l) => l.identityProvider));
 
     return options.map((opt) => ({
         ...opt,
-        linked: new Set(linked.map((l) => l.identityProvider)).has(
-            opt.identifier.toLowerCase()
-        ),
+        linked: linkedIdentifiers.has(opt.identifier.toLowerCase()),
+        linkable: opt.identifier.toLowerCase() !== "ldap",
     }));
 }

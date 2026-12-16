@@ -5,11 +5,13 @@ import React from "react";
 import { Alert, Link, Stack } from "@mui/material";
 
 // Custom imports
+import useConfig from "../../../../hooks/useConfig.ts";
 import useComputeProjectsQuery from "../../hooks/useComputeProjectsQuery.ts";
 import ListItem from "./item";
 import ListSkeleton from "./ListSkeleton.tsx";
 
 export default function List(): React.ReactElement {
+    const config = useConfig();
     const { data: projects, isPending, isError } = useComputeProjectsQuery();
 
     if (isPending) {
@@ -27,11 +29,16 @@ export default function List(): React.ReactElement {
     if (projects.length === 0) {
         return (
             <Alert severity="info">
-                It looks like you have no projects yet! You can{" "}
-                <Link href={"/compute-proposal/new"}>
-                    submit a proposal here
-                </Link>{" "}
-                and wait for approval.
+                It looks like you have no projects yet!
+                {config.enabled_modules.includes("compute-proposal") && (
+                    <>
+                        You can{" "}
+                        <Link href="/compute-proposal/new">
+                            submit a proposal here
+                        </Link>{" "}
+                        and wait for approval.
+                    </>
+                )}
             </Alert>
         );
     }

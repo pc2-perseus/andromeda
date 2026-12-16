@@ -1,5 +1,6 @@
 import React from "react";
 import { Button, Tooltip } from "@mui/material";
+import { readOnlyMessage } from "../readOnlyMessage.ts";
 
 import useMakePCMutation from "../../../../hooks/useMakePCMutation.ts";
 import type {
@@ -10,9 +11,11 @@ import type {
 export default function MakePC({
     user,
     project,
+    readOnly,
 }: {
     user: ProjectManagementUser;
     project: MyProject;
+    readOnly: boolean;
 }): React.ReactElement {
     const { isPending, mutate: makePC } = useMakePCMutation(
         project._id as string
@@ -22,14 +25,15 @@ export default function MakePC({
         personOid !== null && personOid === project.person_of_contact_id;
 
     return (
-        <Tooltip title="Make person of contact">
+        <Tooltip title={readOnly ? readOnlyMessage : "Make person of contact"}>
             <span>
                 <Button
                     variant="outlined"
                     size="small"
                     color="secondary"
-                    disabled={isPending || isPC}
+                    disabled={readOnly || isPending || isPC}
                     onClick={() => {
+                        if (readOnly) return;
                         makePC({ personOid: user.person_id });
                     }}
                 >

@@ -1,9 +1,10 @@
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import getResourceData from "../api/getResourceData.ts";
 
 export default function useResourcesQuery() {
-    return useSuspenseQuery({
+    return useQuery({
         queryKey: ["resource-data"],
         queryFn: getResourceData,
+        retry: false,
     });
 }

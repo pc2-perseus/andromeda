@@ -11,6 +11,7 @@ import Affiliation from "./components/affiliation";
 import Nationalities from "./components/nationalities";
 import SSHKeys from "./components/SSHKeys/index.tsx";
 import AccountLinking from "./components/accountLinking/index.tsx";
+import Account from "./components/account/index.tsx";
 import ProfileSkeleton from "./components/ProfileSkeleton.tsx";
 import useProfileOptionsQuery from "./hooks/useProfileOptionsQuery.ts";
 import Email from "./components/email/index.tsx";
@@ -108,6 +109,17 @@ export default function Profile(): React.ReactElement {
 
                         <Button
                             fullWidth
+                            variant={
+                                section === "account" ? "contained" : "text"
+                            }
+                            onClick={() => setSection("account")}
+                            sx={{ justifyContent: "flex-start" }}
+                        >
+                            Account
+                        </Button>
+
+                        <Button
+                            fullWidth
                             variant={section === "ssh" ? "contained" : "text"}
                             onClick={() => setSection("ssh")}
                             sx={{ justifyContent: "flex-start" }}
@@ -158,6 +170,8 @@ export default function Profile(): React.ReactElement {
                             nationalities={options.nationalities}
                         />
                     )}
+
+                    {section === "account" && <Account />}
 
                     {section === "ssh" && <SSHKeys />}
 

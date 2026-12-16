@@ -1,5 +1,5 @@
 import React from "react";
-import { Alert, Button, Stack, Typography } from "@mui/material";
+import { Alert, Button, Stack, Tooltip, Typography } from "@mui/material";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 
 import useInviteUserMutation from "../../../../hooks/useInviteUserMutation.ts";
@@ -8,6 +8,7 @@ import type { UserInvite } from "../../../../../../types/perseus/UserInvite.ts";
 import DataGridShell from "../DataGridShell.tsx";
 import InviteDialog from "./InviteDialog.tsx";
 import type { MyProject } from "../../../../types/project.ts";
+import { readOnlyMessage } from "../readOnlyMessage.ts";
 
 function formatDate(value: Date): string {
     return new Intl.DateTimeFormat(undefined, {
@@ -18,8 +19,10 @@ function formatDate(value: Date): string {
 
 export default function InvitesTable({
     project,
+    readOnly,
 }: {
     project: MyProject;
+    readOnly: boolean;
 }): React.ReactElement {
     const {
         data: invites = [],
@@ -32,9 +35,10 @@ export default function InvitesTable({
 
     const inviteUser = React.useCallback(
         async (email: string, computeProjectId: string): Promise<void> => {
+            if (readOnly) return;
             await invite({ computeProjectId, email });
         },
-        [invite]
+        [invite, readOnly]
     );
 
     const columns = React.useMemo<GridColDef<UserInvite>[]>(
@@ -72,13 +76,20 @@ export default function InvitesTable({
                 <Typography variant="h6" component="h2">
                     Ongoing invites
                 </Typography>
-                <Button
-                    variant="contained"
-                    onClick={() => setInviteDialogOpen(true)}
-                    disabled={project.compute_projects.length === 0}
-                >
-                    Invite user
-                </Button>
+                <Tooltip title={readOnly ? readOnlyMessage : ""}>
+                    <span>
+                        <Button
+                            variant="contained"
+                            onClick={() => setInviteDialogOpen(true)}
+                            disabled={
+                                readOnly ||
+                                project.compute_projects.length === 0
+                            }
+                        >
+                            Invite user
+                        </Button>
+                    </span>
+                </Tooltip>
             </Stack>
 
             {isError ? (
@@ -113,7 +124,7 @@ export default function InvitesTable({
             </DataGridShell>
 
             <InviteDialog
-                open={inviteDialogOpen}
+                open={inviteDialogOpen && !readOnly}
                 computeProjects={project.compute_projects}
                 loading={inviteIsPending}
                 onClose={() => setInviteDialogOpen(false)}
